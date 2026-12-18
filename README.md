@@ -1,6 +1,6 @@
 # Bypass
 
-Все исполняемые и системные файлы в папке [bin](https://github.com/Flowseal/zapret-discord-youtube/blob/main/bin) и скрипты [lua](https://github.com/Flowseal/zapret-discord-youtube/blob/main/lua) взяты из [zapret-win-bundle/zapret-winws](https://github.com/bol-van/zapret-win-bundle/tree/master/zapret-winws) и [zapret2/releases](https://github.com/bol-van/zapret2/releases). Вы можете это проверить с помощью хэшей/контрольных сумм.
+Все исполняемые и системные файлы в папке [bin](https://github.com/Flowseal/zapret-discord-youtube/blob/main/bin) и скрипты [lua](https://github.com/Flowseal/zapret-discord-youtube/blob/main/lua) взяты из [zapret-win-bundle/zapret-winws](https://github.com/bol-van/zapret-win-bundle/tree/master/zapret-winws) и [zapret2/releases](https://github.com/bol-van/zapret2/releases). 
 
 Проверяйте, что запускаете, используя сборки из интернета, и не используйте Яндекс Поиск! Он часто предлагает вредоносы по первым ссылкам, а настоящий репозиторий скрыт.
 
