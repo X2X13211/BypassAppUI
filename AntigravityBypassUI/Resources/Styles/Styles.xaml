@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="SFPro" />
+    </Style>
+
+    <!-- Figma Hero Card -->
+    <Style x:Key="HeroGlassCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource HeroGlassBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource GlassBorderHero}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 44" />
+        <Setter Property="Padding" Value="26,0" />
+        <Setter Property="Shadow">
+            <Shadow Brush="#5502060F" Offset="0,10" Radius="25" Opacity="0.55" />
+        </Setter>
+    </Style>
+
+    <!-- Figma Section Card -->
+    <Style x:Key="GlassCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource CardGlassBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource GlassBorderCard}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 35" />
+        <Setter Property="Padding" Value="21,20" />
+        <Setter Property="Shadow">
+            <Shadow Brush="#4802060F" Offset="0,7" Radius="22" Opacity="0.5" />
+        </Setter>
+    </Style>
+
+    <!-- Figma Version / Theme Pill -->
+    <Style x:Key="GlassPillStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource GlassButtonNormalBrush}" />
+        <Setter Property="Stroke" Value="#38EDF8FF" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 13.5" />
+        <Setter Property="Padding" Value="9,5" />
+    </Style>
+
+    <!-- Liquid Glass Pill Button with iPhone Shimmer -->
+    <Style x:Key="GlassButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource GlassButtonNormalBrush}" />
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="BorderColor" Value="{StaticResource GlassBorderButton}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassButtonNormalBrush}" />
+                            <Setter Property="BorderColor" Value="{StaticResource GlassBorderButton}" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassButtonHoverBrush}" />
+                            <Setter Property="BorderColor" Value="#B0EDF8FF" />
+                            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                            <Setter Property="Scale" Value="1.018" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.85" />
+                            <Setter Property="Scale" Value="0.97" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Primary Frosted Action Button -->
+    <Style x:Key="GlassPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource GlassPrimaryNormalBrush}" />
+        <Setter Property="BorderColor" Value="#F0EDF8FF" />
+        <Setter Property="TextColor" Value="#122238" />
+        <Setter Property="CornerRadius" Value="23" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassPrimaryNormalBrush}" />
+                            <Setter Property="BorderColor" Value="#F0EDF8FF" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassPrimaryHoverBrush}" />
+                            <Setter Property="BorderColor" Value="#FFFFFFFF" />
+                            <Setter Property="Scale" Value="1.02" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.88" />
+                            <Setter Property="Scale" Value="0.97" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Danger Pill Button -->
+    <Style x:Key="GlassDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource GlassButtonStyle}">
+        <Setter Property="Background" Value="{StaticResource GlassDangerNormalBrush}" />
+        <Setter Property="BorderColor" Value="#66FB7185" />
+        <Setter Property="TextColor" Value="#FFE4E9" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassDangerNormalBrush}" />
+                            <Setter Property="BorderColor" Value="#66FB7185" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource GlassDangerHoverBrush}" />
+                            <Setter Property="BorderColor" Value="#CCFB7185" />
+                            <Setter Property="Scale" Value="1.018" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.85" />
+                            <Setter Property="Scale" Value="0.97" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Scale" Value="1.0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
