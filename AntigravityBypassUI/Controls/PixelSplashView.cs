@@ -54,6 +54,7 @@ public sealed class PixelSplashView : GraphicsView
         _timer.Tick -= OnTick;
         _timer = null;
         _clock.Stop();
+        Drawable = null;
     }
 
     private void OnTick(object? sender, EventArgs e)

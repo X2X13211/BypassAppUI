@@ -36,7 +36,7 @@ public sealed class SnowfallView : GraphicsView
         _lastSeconds = 0;
 
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(16); // ~60 FPS
+        _timer.Interval = TimeSpan.FromMilliseconds(33); // ~30 FPS for low RAM/CPU churn
         _timer.IsRepeating = true;
         _timer.Tick += OnTick;
         _timer.Start();
@@ -65,7 +65,7 @@ public sealed class SnowfallView : GraphicsView
 
     private sealed class SnowfallDrawable : IDrawable
     {
-        private const int FlakeCount = 130;
+        private const int FlakeCount = 78;
         private readonly Flake[] _flakes = new Flake[FlakeCount];
         private readonly Random _rng = new();
         private bool _initialized;

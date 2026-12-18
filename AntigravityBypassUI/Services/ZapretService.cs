@@ -30,6 +30,7 @@ public sealed partial class ZapretService : IDisposable
     };
 
     private readonly HttpClient _httpClient;
+    private readonly HttpClient _probeClient;
     private readonly string _zapretRootDir;
     private readonly string _defaultCurrentDir;
     private string _currentDir;
@@ -50,6 +51,12 @@ public sealed partial class ZapretService : IDisposable
         };
         _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("AntigravityBypassUI/1.0");
         _httpClient.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+
+        _probeClient = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(4)
+        };
+        _probeClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
 
         _zapretRootDir = Path.Combine(FileSystem.AppDataDirectory, "zapret");
         _defaultCurrentDir = Path.Combine(_zapretRootDir, "current");
@@ -489,14 +496,8 @@ public sealed partial class ZapretService : IDisposable
 
     public async Task<(bool YouTubeOk, bool DiscordOk)> CheckConnectivityAsync(CancellationToken ct = default)
     {
-        using var probeClient = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(4)
-        };
-        probeClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-
-        var ytTask = ProbeUrlAsync(probeClient, "https://www.youtube.com/generate_204", ct);
-        var dcTask = ProbeUrlAsync(probeClient, "https://discord.com/api/v10/gateway", ct);
+        var ytTask = ProbeUrlAsync(_probeClient, "https://www.youtube.com/generate_204", ct);
+        var dcTask = ProbeUrlAsync(_probeClient, "https://discord.com/api/v10/gateway", ct);
 
         await Task.WhenAll(ytTask, dcTask);
         return (ytTask.Result, dcTask.Result);
@@ -542,9 +543,6 @@ public sealed partial class ZapretService : IDisposable
         ZapretStrategy? best = null;
         var bestMs = long.MaxValue;
 
-        using var probeClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
-        probeClient.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-
         foreach (var candidate in candidates)
         {
             ct.ThrowIfCancellationRequested();
@@ -564,8 +562,8 @@ public sealed partial class ZapretService : IDisposable
                 continue;
 
             var sw = Stopwatch.StartNew();
-            var ytOk = !checkYouTube || await ProbeUrlAsync(probeClient, "https://www.youtube.com/generate_204", ct);
-            var dcOk = !checkDiscord || await ProbeUrlAsync(probeClient, "https://discord.com/api/v10/gateway", ct);
+            var ytOk = !checkYouTube || await ProbeUrlAsync(_probeClient, "https://www.youtube.com/generate_204", ct);
+            var dcOk = !checkDiscord || await ProbeUrlAsync(_probeClient, "https://discord.com/api/v10/gateway", ct);
             sw.Stop();
 
             if (ytOk && dcOk && sw.ElapsedMilliseconds < bestMs)
@@ -792,6 +790,7 @@ public sealed partial class ZapretService : IDisposable
     {
         ForceStop();
         _httpClient.Dispose();
+        _probeClient.Dispose();
         _lock.Dispose();
     }
 }

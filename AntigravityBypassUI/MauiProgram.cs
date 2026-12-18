@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Maui.LifecycleEvents;
 
 #if WINDOWS
+using System.Runtime.InteropServices;
 using AntigravityBypassUI.Platforms.Windows;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
-using Microsoft.UI.Xaml.Media;
 using WinRT.Interop;
 #endif
 
@@ -16,6 +16,7 @@ public static class MauiProgram
 {
 #if WINDOWS
     private static TrayIconService? _trayIcon;
+    public static event Action<bool>? WindowActiveChanged;
 #endif
 
     public static MauiApp CreateMauiApp()
@@ -37,7 +38,6 @@ public static class MauiProgram
                     windows.OnWindowCreated(window =>
                     {
                         window.ExtendsContentIntoTitleBar = true;
-                        window.SystemBackdrop = new DesktopAcrylicBackdrop();
 
                         var hwnd = WindowNative.GetWindowHandle(window);
                         var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
@@ -76,6 +76,24 @@ public static class MauiProgram
                                 args.Cancel = true;
                                 ShutdownAll();
                             };
+
+                            appWindow.Changed += (_, args) =>
+                            {
+                                if (args.DidPresenterChange && appWindow.Presenter is OverlappedPresenter p)
+                                {
+                                    var isMinimized = p.State == OverlappedPresenterState.Minimized;
+                                    WindowActiveChanged?.Invoke(!isMinimized && appWindow.IsVisible);
+                                    if (isMinimized)
+                                    {
+                                        TrimWorkingSet();
+                                    }
+                                }
+                                else if (args.DidVisibilityChange)
+                                {
+                                    var isMinimized = appWindow.Presenter is OverlappedPresenter p2 && p2.State == OverlappedPresenterState.Minimized;
+                                    WindowActiveChanged?.Invoke(appWindow.IsVisible && !isMinimized);
+                                }
+                            };
                         }
 
                         if (appWindow?.TitleBar is { } titleBar)
@@ -102,4 +120,22 @@ public static class MauiProgram
 
         return builder.Build();
     }
+
+#if WINDOWS
+    [DllImport("psapi.dll")]
+    private static extern bool EmptyWorkingSet(IntPtr hProcess);
+
+    public static void TrimWorkingSet()
+    {
+        try
+        {
+            GC.Collect(2, GCCollectionMode.Optimized, blocking: false);
+            EmptyWorkingSet(System.Diagnostics.Process.GetCurrentProcess().Handle);
+        }
+        catch
+        {
+            // Ignore
+        }
+    }
+#endif
 }

@@ -113,7 +113,23 @@ public partial class MainPage : ContentPage
         UpdateZapretTogglesVisual(animate: false);
         UpdateZapretStatusVisual();
         DetectAntigravityFolder();
+#if WINDOWS
+        MauiProgram.WindowActiveChanged += OnWindowActiveChanged;
+#endif
     }
+
+#if WINDOWS
+    private void OnWindowActiveChanged(bool isActive)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (isActive)
+                SnowfallOverlay.Start();
+            else
+                SnowfallOverlay.Stop();
+        });
+    }
+#endif
 
     private void DetectAntigravityFolder()
     {
@@ -191,6 +207,10 @@ public partial class MainPage : ContentPage
         await PixelSplashOverlay.FadeTo(0, 480, Easing.CubicOut);
         PixelSplash.Stop();
         PixelSplashOverlay.IsVisible = false;
+        RootGrid.Children.Remove(PixelSplashOverlay);
+#if WINDOWS
+        MauiProgram.TrimWorkingSet();
+#endif
     }
 
     private async Task InitializeAsync()
@@ -2045,9 +2065,9 @@ public partial class MainPage : ContentPage
     private void RefreshConsole()
     {
         var activeBuffer = _isZapretMode ? _zapretLogBuffer : _consoleBuffer;
-        if (activeBuffer.Length > 24000)
+        if (activeBuffer.Length > 12000)
         {
-            activeBuffer.Remove(0, activeBuffer.Length - 20000);
+            activeBuffer.Remove(0, activeBuffer.Length - 9000);
             if (!_isZapretMode)
             {
                 _progressLineStart = -1;
