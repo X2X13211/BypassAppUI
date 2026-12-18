@@ -19,7 +19,7 @@ WinDivert может вызвать реакцию антивируса. WinDive
 ## Скриншоты
 
 ### Режим Antigravity Bypass
-![Antigravity Bypass](docs/screenshots/antigravity-mode.jpg)
+![Antigravity Bypass](<img width="1919" height="1047" alt="image" src="https://github.com/user-attachments/assets/c1ab5078-8c1f-409e-ac1e-5a8249ec377e" />)
 
 ### Режим Zapret (YouTube / Discord)
 ![Zapret](docs/screenshots/zapret-mode.jpg)
