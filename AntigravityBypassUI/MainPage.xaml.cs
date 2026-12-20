@@ -39,6 +39,9 @@ public partial class MainPage : ContentPage
     private bool _isTransitioning;
     private bool _closePromptAnswered;
     private bool _savePathPromptAnswered;
+    private bool _proxyPromptAnswered;
+    private bool _autofixPromptAnswered;
+    private bool _inPathsSubMenu;
     private bool _errorLogMode;
     private string? _antigravityFolderPath;
     private string? _pendingPathToSync;
@@ -391,6 +394,7 @@ public partial class MainPage : ContentPage
             return;
 
         _isTransitioning = true;
+        _inPathsSubMenu = true;
         UpdateUiState();
 
         try
@@ -461,6 +465,7 @@ public partial class MainPage : ContentPage
         _errorLogMode = false;
         AppendLog("Включение обхода...\n");
         await SendCommandAsync("1", echoLabel: null);
+        await WaitForMenuAsync(TimeSpan.FromSeconds(45));
     }
 
     private async Task TurnOffAsync()
@@ -559,7 +564,27 @@ public partial class MainPage : ContentPage
             _ => null
         };
 
-        await SendCommandAsync(cmd, label);
+        _isTransitioning = true;
+        UpdateUiState();
+        try
+        {
+            await SendCommandAsync(cmd, label);
+            if (!await WaitForMenuAsync(TimeSpan.FromSeconds(45)))
+            {
+                _errorLogMode = true;
+                AppendLog("[Предупреждение] Операция не завершилась вовремя.\n");
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorLogMode = true;
+            AppendLog($"[Ошибка] {ex.Message}\n");
+        }
+        finally
+        {
+            _isTransitioning = false;
+            UpdateUiState();
+        }
     }
 
     private async void OnSelectFilesFolderClicked(object? sender, EventArgs e)
@@ -712,6 +737,7 @@ public partial class MainPage : ContentPage
             return;
 
         _isTransitioning = true;
+        _inPathsSubMenu = true;
         UpdateUiState();
 
         try
@@ -789,6 +815,7 @@ public partial class MainPage : ContentPage
         }
         finally
         {
+            _inPathsSubMenu = false;
             _isTransitioning = false;
             UpdateUiState();
         }
@@ -1661,6 +1688,9 @@ public partial class MainPage : ContentPage
             _pathInputPromptTcs?.TrySetResult(false);
             _closePromptAnswered = false;
             _savePathPromptAnswered = false;
+            _proxyPromptAnswered = false;
+            _autofixPromptAnswered = false;
+            _inPathsSubMenu = false;
             if (!_isTransitioning && !_isZapretMode)
             {
                 SetPowerVisual(false, animate: true);
@@ -1680,38 +1710,91 @@ public partial class MainPage : ContentPage
 
         _incomingLineBuffer.Append(chunk);
         var content = _incomingLineBuffer.ToString();
+        var cleanContent = StripSpinner(content);
 
-        if (content.Contains("Выберите действие [0-2]", StringComparison.OrdinalIgnoreCase))
+        // Handle interactive prompts immediately even if the CLI did not emit a trailing newline
+        if (cleanContent.Contains("Закрыть Antigravity", StringComparison.OrdinalIgnoreCase) && !_closePromptAnswered)
         {
-            _subMenuReadyTcs?.TrySetResult(true);
-        }
-        else if (content.Contains("Выберите действие [0-7]", StringComparison.OrdinalIgnoreCase)
-                 || content.Contains("Выберите действие:", StringComparison.OrdinalIgnoreCase))
-        {
-            _closePromptAnswered = false;
-            _savePathPromptAnswered = false;
-            _menuReadyTcs?.TrySetResult(true);
+            _closePromptAnswered = true;
+            _ = _processService.SendInputAsync("1");
         }
 
-        if (content.Contains("Путь к папке или файлу Antigravity", StringComparison.OrdinalIgnoreCase))
+        if (cleanContent.Contains("Сохранить путь", StringComparison.OrdinalIgnoreCase) && !_savePathPromptAnswered)
         {
-            _pathInputPromptTcs?.TrySetResult(true);
+            _savePathPromptAnswered = true;
+            _ = _processService.SendInputAsync("1");
         }
+
+        if (cleanContent.Contains("Отключить/удалить неработающие прокси", StringComparison.OrdinalIgnoreCase) && !_proxyPromptAnswered)
+        {
+            _proxyPromptAnswered = true;
+            AppendLog("[Прокси] Обнаружены мешающие локальные прокси — отключаю автоматически.\n");
+            _ = _processService.SendInputAsync("1");
+        }
+
+        if (cleanContent.Contains("Применить указанные исправления", StringComparison.OrdinalIgnoreCase) && !_autofixPromptAnswered)
+        {
+            _autofixPromptAnswered = true;
+            AppendLog("[Auto-Doctor] Применяю безопасные автоисправления...\n");
+            _ = _processService.SendInputAsync("1");
+        }
+
+        var menuSubReady = cleanContent.Contains("Выберите действие [0-2]", StringComparison.OrdinalIgnoreCase);
+        var menuMainReady = !menuSubReady && (cleanContent.Contains("Выберите действие [0-7]", StringComparison.OrdinalIgnoreCase)
+                                             || cleanContent.Contains("Выберите действие:", StringComparison.OrdinalIgnoreCase));
+        var pathPromptReady = cleanContent.Contains("Путь к папке или файлу Antigravity", StringComparison.OrdinalIgnoreCase);
 
         var lastNewline = content.LastIndexOf('\n');
-        if (lastNewline < 0)
-            return;
-
-        var completePart = content[..lastNewline];
-        _incomingLineBuffer.Clear();
-        if (lastNewline + 1 < content.Length)
+        if (lastNewline >= 0)
         {
-            _incomingLineBuffer.Append(content[(lastNewline + 1)..]);
+            var completePart = content[..lastNewline];
+            _incomingLineBuffer.Clear();
+            if (lastNewline + 1 < content.Length)
+            {
+                _incomingLineBuffer.Append(content[(lastNewline + 1)..]);
+            }
+
+            foreach (var rawLine in completePart.Split('\n'))
+            {
+                HandleTerminalLine(rawLine);
+            }
         }
 
-        foreach (var rawLine in completePart.Split('\n'))
+        if (menuSubReady)
         {
-            HandleTerminalLine(rawLine);
+            _incomingLineBuffer.Clear();
+            _subMenuReadyTcs?.TrySetResult(true);
+            return;
+        }
+
+        if (menuMainReady)
+        {
+            _incomingLineBuffer.Clear();
+            _closePromptAnswered = false;
+            _savePathPromptAnswered = false;
+            _proxyPromptAnswered = false;
+            _autofixPromptAnswered = false;
+            _menuReadyTcs?.TrySetResult(true);
+            return;
+        }
+
+        if (pathPromptReady)
+        {
+            _incomingLineBuffer.Clear();
+            _pathInputPromptTcs?.TrySetResult(true);
+            return;
+        }
+
+        // Handle trailing "Нажмите Enter" prompt even when it has no trailing newline
+        var tail = StripSpinner(_incomingLineBuffer.ToString());
+        if (!string.IsNullOrEmpty(tail) && tail.Contains("Нажмите Enter", StringComparison.OrdinalIgnoreCase))
+        {
+            _incomingLineBuffer.Clear();
+            if ((DateTime.UtcNow - _lastEnterSentUtc).TotalMilliseconds > 1200)
+            {
+                _lastEnterSentUtc = DateTime.UtcNow;
+                _ = _processService.SendInputAsync(string.Empty);
+            }
         }
     }
 
@@ -1789,12 +1872,23 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        if (trimmed.StartsWith("[0]", StringComparison.Ordinal) && trimmed.Contains("Отмена", StringComparison.OrdinalIgnoreCase))
+        if (trimmed.StartsWith("[0]", StringComparison.Ordinal)
+            && (trimmed.Contains("Отмена", StringComparison.OrdinalIgnoreCase)
+                || trimmed.Contains("Оставить как есть", StringComparison.OrdinalIgnoreCase)
+                || trimmed.Contains("Пропустить", StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        if (trimmed.StartsWith("[1]", StringComparison.Ordinal)
+            && (trimmed.Contains("Отключить/удалить неработающие прокси", StringComparison.OrdinalIgnoreCase)
+                || trimmed.Contains("Применить указанные исправления", StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        if (trimmed.StartsWith("Введите", StringComparison.OrdinalIgnoreCase) && trimmed.Contains("нажмите Enter", StringComparison.OrdinalIgnoreCase))
             return;
 
         if (trimmed.Contains("Нажмите Enter", StringComparison.OrdinalIgnoreCase))
         {
-            if ((DateTime.UtcNow - _lastEnterSentUtc).TotalMilliseconds > 1500)
+            if ((DateTime.UtcNow - _lastEnterSentUtc).TotalMilliseconds > 1200)
             {
                 _lastEnterSentUtc = DateTime.UtcNow;
                 _ = _processService.SendInputAsync(string.Empty);
@@ -1822,7 +1916,7 @@ public partial class MainPage : ContentPage
 
         RememberKey(normalized);
 
-        if (_errorLogMode)
+        if (_errorLogMode || (_inPathsSubMenu && (trimmed.Contains("Сохранённые пути", StringComparison.OrdinalIgnoreCase) || char.IsDigit(trimmed[0]))))
         {
             AppendLog(trimmed + "\n");
             return;
@@ -1840,7 +1934,8 @@ public partial class MainPage : ContentPage
     {
         if (line.Contains("Проблем не найдено", StringComparison.OrdinalIgnoreCase)
             || line.Contains("Критических проблем обхода не обнаружено", StringComparison.OrdinalIgnoreCase)
-            || line.Contains("Antigravity сейчас открыт", StringComparison.OrdinalIgnoreCase))
+            || line.Contains("Antigravity сейчас открыт", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("Обнаружены неработающие локальные прокси", StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
@@ -1861,10 +1956,13 @@ public partial class MainPage : ContentPage
     private static bool ShouldShowInMinimalLog(string line)
     {
         return line.StartsWith("✓ Готово", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("Готово —", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("✓ Проблем не найдено", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("✓ Критических проблем", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("✓ Серверы Antigravity", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("✓ Веб-сервисы", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("Очищено неработающих настроек прокси", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("Резервная копия настроек прокси", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Диагностика сохранена", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Путь сохранён", StringComparison.OrdinalIgnoreCase)
             || line.StartsWith("Путь удалён", StringComparison.OrdinalIgnoreCase)
@@ -1917,6 +2015,10 @@ public partial class MainPage : ContentPage
         _incomingLineBuffer.Clear();
         _inStatusBox = false;
         _closePromptAnswered = false;
+        _savePathPromptAnswered = false;
+        _proxyPromptAnswered = false;
+        _autofixPromptAnswered = false;
+        _inPathsSubMenu = false;
         _lastOutputUtc = DateTime.UtcNow;
         ClearRecentKeys();
     }
