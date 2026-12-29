@@ -76,18 +76,13 @@ WinDivert может вызвать реакцию антивируса. WinDive
 5. При первом запуске приложение автоматически загрузит актуальные файлы Antigravity Bypass и Zapret:
    - Для **Antigravity Bypass**: нажмите круглую кнопку в правом верхнем углу.
    - Для **Zapret**: нажмите кнопку **Zapret** слева, включите нужные тумблеры (**YouTube** / **Discord**) и также нажмите круглую кнопку в правом верхнем углу.
-
-### Windows 7 SP1 (режим Zapret)
-> **Важно:** Фреймворк .NET MAUI / WinUI 3 работает только на Windows 10 (1809+) и Windows 11. Для **Windows 7 SP1** добавлена отдельная сборка **`Bypass-Win7.exe`** на базе WPF / .NET Framework 4.7.2 с общим ядром `Bypass.Core`.
-> На Windows 7 SP1 должен быть установлен **.NET Framework 4.7.2** (или выше) и обновление SHA-2 для драйвера WinDivert (KB4474419). Режим **Zapret** (`winws2.exe` + `cygwin1.dll 3.4.10` + `WinDivert`) работает на Windows 7; внешний CLI `antigravity-bypass-windows.exe` v3.2+ требует системных API Windows 8+.
-
+   - 
 ---
 
 ## Структура решения
 
 - `Bypass.Core` — общая ООП-библиотека (`net8.0;net472`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, парсер стратегий и терминала, диагностика и журналирование ошибок.
 - `AntigravityBypassUI` — клиент .NET MAUI (Windows 10/11).
-- `BypassAppUI.Win7` — автономный WPF-клиент в одном `.exe` для Windows 7 SP1 (`net472`).
 - `Bypass.Tests` — функциональные и регрессионные xUnit-тесты для `net8.0` и `net472`.
 
 ---
