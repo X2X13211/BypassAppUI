@@ -68,20 +68,44 @@ WinDivert может вызвать реакцию антивируса. WinDive
 
 ## Установка и запуск
 
-1. Скачайте архив **`Bypass-win-x64.zip`** из раздела [Releases](https://github.com/X2X13211/BypassAppUI/releases/latest).
-2. Распакуйте архив в любую удобную папку (например, `C:\Programs\Bypass`). *(Важно: не запускайте файл прямо изнутри ZIP-архива — обязательно распакуйте всю папку целиком.)*
-3. Запустите **`Bypass.exe`** (при запросе прав администратора подтвердите запуск — они нужны для работы сетевых служб обхода и WinDivert).
+### Windows 10 / 11
+1. Скачайте портативный **`Bypass.exe`** (один файл) или архив **`Bypass-win-x64.zip`** из раздела [Releases](https://github.com/X2X13211/BypassAppUI/releases/latest).
+2. При использовании архива распакуйте его в любую удобную папку (например, `C:\Programs\Bypass`). *(Не запускайте файл изнутри ZIP-архива.)*
+3. Запустите **`Bypass.exe`** от имени администратора (права нужны для сетевых служб обхода и драйвера WinDivert).
 4. При желании нажмите правой кнопкой мыши по `Bypass.exe` → **Отправить → Рабочий стол (создать ярлык)**.
 5. При первом запуске приложение автоматически загрузит актуальные файлы Antigravity Bypass и Zapret:
    - Для **Antigravity Bypass**: нажмите круглую кнопку в правом верхнем углу.
    - Для **Zapret**: нажмите кнопку **Zapret** слева, включите нужные тумблеры (**YouTube** / **Discord**) и также нажмите круглую кнопку в правом верхнем углу.
 
+### Windows 7 SP1 (режим Zapret)
+> **Важно:** Фреймворк .NET MAUI / WinUI 3 работает только на Windows 10 (1809+) и Windows 11. Для **Windows 7 SP1** добавлена отдельная сборка **`Bypass-Win7.exe`** на базе WPF / .NET Framework 4.7.2 с общим ядром `Bypass.Core`.
+> На Windows 7 SP1 должен быть установлен **.NET Framework 4.7.2** (или выше) и обновление SHA-2 для драйвера WinDivert (KB4474419). Режим **Zapret** (`winws2.exe` + `cygwin1.dll 3.4.10` + `WinDivert`) работает на Windows 7; внешний CLI `antigravity-bypass-windows.exe` v3.2+ требует системных API Windows 8+.
+
 ---
 
-## Сборка из исходников
+## Структура решения
 
-Требуется **.NET 8 SDK** с рабочей нагрузкой **.NET MAUI** (`net8.0-windows10.0.19041.0`):
+- `Bypass.Core` — общая ООП-библиотека (`net8.0;net472`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, парсер стратегий и терминала, диагностика и журналирование ошибок.
+- `AntigravityBypassUI` — клиент .NET MAUI (Windows 10/11).
+- `BypassAppUI.Win7` — автономный WPF-клиент в одном `.exe` для Windows 7 SP1 (`net472`).
+- `Bypass.Tests` — функциональные и регрессионные xUnit-тесты для `net8.0` и `net472`.
+
+---
+
+## Сборка и тестирование из исходников
+
+Требуется **.NET 8 / .NET 9 SDK** с рабочей нагрузкой **.NET MAUI** и Targeting Pack **.NET Framework 4.7.2**:
 
 ```powershell
-dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win10-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish\Bypass
+# Тесты (net8.0 + net472)
+dotnet test Bypass.Tests\Bypass.Tests.csproj -c Release
+
+# Сборка для Windows 10 / 11 (папка)
+dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish\Bypass
+
+# Портативный один файл для Windows 10 / 11
+dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish\BypassSingle
+
+# Автономный .exe для Windows 7 SP1
+dotnet build BypassAppUI.Win7\BypassAppUI.Win7.csproj -c Release
 ```

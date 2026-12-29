@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+.vs/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.DS_Store
+Thumbs.db

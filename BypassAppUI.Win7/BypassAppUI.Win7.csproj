@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Bypass-Win7</AssemblyName>
+    <RootNamespace>BypassAppUI.Win7</RootNamespace>
+    <ApplicationIcon>..\AntigravityBypassUI\Resources\AppIcon\appicon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.3</Version>
+    <FileVersion>1.0.3.0</FileVersion>
+    <Product>Bypass (Windows 7 Edition)</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bypass.Core\Bypass.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Embed Bypass.Core.dll so Bypass-Win7.exe runs as a standalone single file on Windows 7 -->
+  <Target Name="EmbedCoreAssembly" AfterTargets="ResolveProjectReferences" BeforeTargets="SplitResourcesByCulture">
+    <PropertyGroup>
+      <_CoreDllPath>$(MSBuildProjectDirectory)\..\Bypass.Core\bin\$(Configuration)\net472\Bypass.Core.dll</_CoreDllPath>
+    </PropertyGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="$(_CoreDllPath)" Condition="Exists('$(_CoreDllPath)')">
+        <LogicalName>Bypass.Core.dll</LogicalName>
+        <WithCulture>false</WithCulture>
+        <Type>Non-Resx</Type>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
+</Project>

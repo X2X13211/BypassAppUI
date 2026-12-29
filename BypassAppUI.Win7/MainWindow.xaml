@@ -1,0 +1,305 @@
+<Window x:Class="BypassAppUI.Win7.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bypass (Windows 7 Edition)"
+        Width="1060"
+        Height="560"
+        MinWidth="900"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#0A0C10"
+        Foreground="#F2F6FF"
+        FontFamily="Segoe UI">
+    <Grid x:Name="RootGrid">
+        <Grid.Background>
+            <LinearGradientBrush x:Name="CanvasBgBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0A0C10" Offset="0" />
+                <GradientStop Color="#101319" Offset="0.55" />
+                <GradientStop Color="#151922" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid Margin="18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="14" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Border Grid.Row="0" Style="{StaticResource GlassCard}" Padding="18,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderTitleLabel"
+                                   Text="Antigravity Bypass"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   VerticalAlignment="Center" />
+                        <Border Background="#22A5D8FF"
+                                BorderBrush="#44A5D8FF"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="10,4"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="ReleaseVersionLabel"
+                                       Text="Проверка..."
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentCyanBrush}" />
+                        </Border>
+                        <Border Background="#18FFFFFF"
+                                CornerRadius="8"
+                                Padding="8,3"
+                                Margin="8,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="Win7 Compatible"
+                                       FontSize="11"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ThemeButton"
+                                Style="{StaticResource GlassActionBtn}"
+                                Content="Тема: Графит"
+                                Margin="0,0,10,0"
+                                Click="OnThemeSwitchClicked" />
+                        <Button x:Name="PowerButton"
+                                Width="96"
+                                Height="40"
+                                Content="ВКЛ"
+                                FontSize="13.5"
+                                FontWeight="Bold"
+                                Style="{StaticResource GlassActionBtn}"
+                                Click="OnPowerButtonClicked" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Split Layout -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Status Card -->
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="Текущий статус"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,10" />
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Antigravity Bypass" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Обход" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CliBypassStatusLabel" Text="Нет данных" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Фоновая служба" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CliServiceStatusLabel" Text="Нет данных" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Antigravity" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CliAppStatusLabel" Text="Нет данных" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Antigravity IDE" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CliIdeStatusLabel" Text="Нет данных" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Antigravity CLI" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CliCliStatusLabel" Text="Нет данных" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+
+                                <Separator Background="#22FFFFFF" Margin="0,12" />
+
+                                <TextBlock Text="Zapret" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6" />
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="YouTube" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="YouTubeStatusLabel" Text="Отключён" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,4">
+                                    <TextBlock Text="Discord" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="DiscordStatusLabel" Text="Отключён" HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+                            <Button x:Name="ZapretModeButton"
+                                    Style="{StaticResource GlassActionBtn}"
+                                    Content="Zapret"
+                                    Margin="0,0,0,8"
+                                    Click="OnZapretModeToggleClicked" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0"
+                                        Style="{StaticResource GlassActionBtn}"
+                                        Content="Настройки"
+                                        Click="OnSettingsClicked" />
+                                <Button Grid.Column="2"
+                                        Style="{StaticResource GlassActionBtn}"
+                                        Content="FAQ"
+                                        Click="OnFaqClicked" />
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Right Controls & Log -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls Card -->
+                    <Border Grid.Row="0" Style="{StaticResource GlassCard}">
+                        <StackPanel>
+                            <TextBlock Text="Управление программой"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Margin="0,0,0,12" />
+
+                            <!-- Antigravity Controls -->
+                            <Grid x:Name="AntigravityControlsGrid">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="8" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <Button x:Name="SetupFilesButton" Grid.Row="0" Grid.Column="0" Style="{StaticResource GlassActionBtn}" Content="Файлы" Click="OnSelectFilesFolderClicked" />
+                                <Button x:Name="PathsButton" Grid.Row="0" Grid.Column="2" Style="{StaticResource GlassActionBtn}" Content="Путь" IsEnabled="False" Click="OnPathsClicked" />
+                                <Button x:Name="SetupConnectionButton" Grid.Row="0" Grid.Column="4" Style="{StaticResource GlassActionBtn}" Content="Соединение" Tag="3" IsEnabled="False" Click="OnQuickCommandClicked" />
+
+                                <Button x:Name="CheckStatusButton" Grid.Row="2" Grid.Column="0" Style="{StaticResource GlassActionBtn}" Content="Проверка" Tag="5" IsEnabled="False" Click="OnQuickCommandClicked" />
+                                <Button x:Name="SaveDiagnosticsButton" Grid.Row="2" Grid.Column="2" Style="{StaticResource GlassActionBtn}" Content="Диагностика" Tag="7" IsEnabled="False" Click="OnQuickCommandClicked" />
+                                <Button x:Name="AntigravityUpdateButton" Grid.Row="2" Grid.Column="4" Style="{StaticResource GlassActionBtn}" Content="Обновить" Click="OnAntigravityUpdateClicked" />
+                            </Grid>
+
+                            <!-- Zapret Controls -->
+                            <StackPanel x:Name="ZapretControlsPanel" Visibility="Collapsed">
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ZapretFilesButton" Grid.Column="0" Style="{StaticResource GlassActionBtn}" Content="Файлы" Click="OnSelectZapretFolderClicked" />
+                                    <Button x:Name="ZapretCheckButton" Grid.Column="2" Style="{StaticResource GlassActionBtn}" Content="Проверить" Click="OnZapretCheckClicked" />
+                                    <Button x:Name="ZapretUpdateButton" Grid.Column="4" Style="{StaticResource GlassActionBtn}" Content="Обновить" Click="OnZapretUpdateClicked" />
+                                </Grid>
+
+                                <Border Background="{StaticResource SubCardBgBrush}"
+                                        BorderBrush="{StaticResource CardBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Padding="12,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="16" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox x:Name="YouTubeCheckBox"
+                                                      Content="YouTube"
+                                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                                      FontWeight="SemiBold"
+                                                      Margin="0,0,16,0"
+                                                      Checked="OnZapretServiceToggleChanged"
+                                                      Unchecked="OnZapretServiceToggleChanged" />
+                                            <CheckBox x:Name="DiscordCheckBox"
+                                                      Content="Discord"
+                                                      Foreground="{StaticResource TextPrimaryBrush}"
+                                                      FontWeight="SemiBold"
+                                                      Checked="OnZapretServiceToggleChanged"
+                                                      Unchecked="OnZapretServiceToggleChanged" />
+                                        </StackPanel>
+
+                                        <ComboBox x:Name="ZapretStrategyCombo"
+                                                  Grid.Column="2"
+                                                  Height="32"
+                                                  SelectionChanged="OnZapretStrategySelectionChanged" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Progress -->
+                            <StackPanel x:Name="DownloadProgressPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                                <ProgressBar x:Name="DownloadProgressBar" Height="8" Minimum="0" Maximum="1" Value="0" />
+                                <TextBlock x:Name="DownloadProgressLabel" Text="0%" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Event Log Card -->
+                    <Border Grid.Row="2" Style="{StaticResource GlassCard}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="10" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0">
+                                <TextBlock Text="Журнал событий" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource GlassActionBtn}" Content="Копировать" Height="32" Margin="0,0,8,0" Click="OnCopyLogClicked" />
+                                    <Button Style="{StaticResource GlassActionBtn}" Content="Очистить" Height="32" Click="OnClearLogClicked" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBox x:Name="ConsoleOutputBox"
+                                     Grid.Row="2"
+                                     IsReadOnly="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Background="#11000000"
+                                     BorderThickness="0"
+                                     Foreground="#E2E8F0"
+                                     FontFamily="Consolas"
+                                     FontSize="12"
+                                     Text="Ожидание запуска..." />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

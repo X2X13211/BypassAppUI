@@ -1,3 +1,5 @@
+using AntigravityBypassUI.Core.Services;
+
 namespace AntigravityBypassUI;
 
 public partial class App : Application
@@ -19,24 +21,40 @@ public partial class App : Application
             MinimumHeight = 480
         };
 
-        window.Destroying += (_, _) =>
-        {
-            var svc = IPlatformApplication.Current?.Services.GetService<AntigravityBypassUI.Services.BypassProcessService>();
-            svc?.ForceKillAllRelatedProcesses();
-            svc?.Dispose();
-            var zapret = IPlatformApplication.Current?.Services.GetService<AntigravityBypassUI.Services.ZapretService>();
-            zapret?.ForceStop();
-            zapret?.Dispose();
-        };
-
-        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
-        {
-            var svc = IPlatformApplication.Current?.Services.GetService<AntigravityBypassUI.Services.BypassProcessService>();
-            svc?.ForceKillAllRelatedProcesses();
-            var zapret = IPlatformApplication.Current?.Services.GetService<AntigravityBypassUI.Services.ZapretService>();
-            zapret?.ForceStop();
-        };
+        window.Destroying += (_, _) => CleanupServices(dispose: true);
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => CleanupServices(dispose: false);
 
         return window;
+    }
+
+    private static void CleanupServices(bool dispose)
+    {
+        var services = IPlatformApplication.Current?.Services;
+        if (services is null)
+            return;
+
+        try
+        {
+            var processService = services.GetService<BypassProcessService>();
+            processService?.ForceKillAllRelatedProcesses();
+            if (dispose)
+                processService?.Dispose();
+        }
+        catch
+        {
+            // Ignore cleanup errors on exit.
+        }
+
+        try
+        {
+            var zapretService = services.GetService<ZapretService>();
+            zapretService?.ForceStop();
+            if (dispose)
+                zapretService?.Dispose();
+        }
+        catch
+        {
+            // Ignore cleanup errors on exit.
+        }
     }
 }
