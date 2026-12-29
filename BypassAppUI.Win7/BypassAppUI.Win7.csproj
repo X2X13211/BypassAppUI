@@ -11,8 +11,8 @@
     <RootNamespace>BypassAppUI.Win7</RootNamespace>
     <ApplicationIcon>..\AntigravityBypassUI\Resources\AppIcon\appicon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.3</Version>
-    <FileVersion>1.0.3.0</FileVersion>
+    <Version>2.0.0</Version>
+    <FileVersion>2.0.0.0</FileVersion>
     <Product>Bypass (Windows 7 Edition)</Product>
   </PropertyGroup>
 

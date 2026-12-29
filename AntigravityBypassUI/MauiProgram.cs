@@ -1,3 +1,4 @@
+using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Abstractions;
 using AntigravityBypassUI.Core.Diagnostics;
 using AntigravityBypassUI.Core.Services;
@@ -58,6 +59,13 @@ public static class MauiProgram
                 FileSystem.AppDataDirectory,
                 sp.GetRequiredService<ISettingsStore>(),
                 sp.GetRequiredService<IAppLogger>()));
+        builder.Services.AddSingleton(sp =>
+            new AppSelfUpdateService(
+                FileSystem.AppDataDirectory,
+                sp.GetRequiredService<ISettingsStore>(),
+                isWin7Edition: false,
+                currentVersion: AppMetadata.CurrentVersion,
+                logger: sp.GetRequiredService<IAppLogger>()));
         builder.Services.AddSingleton(sp =>
             new BypassProcessService(sp.GetRequiredService<IAppLogger>()));
         builder.Services.AddSingleton(sp =>
@@ -168,6 +176,15 @@ public static class MauiProgram
         {
             logger.Error(nameof(MauiProgram), "Ошибка настройки главного окна Windows", ex);
         }
+    }
+
+    public static void PrepareExitForSelfUpdate()
+    {
+        if (Interlocked.Exchange(ref _shuttingDown, 1) != 0)
+            return;
+
+        try { _trayIcon?.Dispose(); } catch { }
+        _trayIcon = null;
     }
 
     [DllImport("psapi.dll")]

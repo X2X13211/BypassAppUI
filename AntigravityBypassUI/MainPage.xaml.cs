@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Text;
+using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Abstractions;
 using AntigravityBypassUI.Core.Diagnostics;
 using AntigravityBypassUI.Core.Models;
@@ -15,6 +17,7 @@ public partial class MainPage : ContentPage
     private readonly GitHubReleaseService _releaseService;
     private readonly BypassProcessService _processService;
     private readonly ZapretService _zapretService;
+    private readonly AppSelfUpdateService _selfUpdateService;
     private readonly ISettingsStore _settings;
     private readonly IAppLogger _logger;
     private readonly AppErrorHandler _errorHandler;
@@ -50,6 +53,7 @@ public partial class MainPage : ContentPage
         GitHubReleaseService releaseService,
         BypassProcessService processService,
         ZapretService zapretService,
+        AppSelfUpdateService selfUpdateService,
         ISettingsStore settings,
         IAppLogger logger,
         AppErrorHandler errorHandler)
@@ -59,6 +63,7 @@ public partial class MainPage : ContentPage
         _releaseService = releaseService;
         _processService = processService;
         _zapretService = zapretService;
+        _selfUpdateService = selfUpdateService;
         _settings = settings;
         _logger = logger;
         _errorHandler = errorHandler;
@@ -139,6 +144,8 @@ public partial class MainPage : ContentPage
 
     private async Task InitializeAsync()
     {
+        _selfUpdateService.CleanupStaleArtifacts();
+
         _errorHandler.RunSafe(
             () =>
             {
@@ -157,10 +164,77 @@ public partial class MainPage : ContentPage
             "LoadInitialMetadata",
             msg => AppendLog($"[Предупреждение] {msg}\n"));
 
+        if (await CheckSelfUpdateAsync())
+            return;
+
         await CheckLatestReleaseAsync();
         await CheckAndUpdateZapretAsync(forceDownload: false);
         UpdateHeaderBranding();
         UpdateUiState();
+    }
+
+    private async Task<bool> CheckSelfUpdateAsync()
+    {
+        if (Debugger.IsAttached)
+            return false;
+
+        try
+        {
+            var exePath = AppSelfUpdateService.GetCurrentExecutablePath();
+            if (string.IsNullOrWhiteSpace(exePath))
+                return false;
+
+            var check = await _selfUpdateService.CheckForUpdateAsync(exePath);
+            if (!check.UpdateAvailable || check.Release is null || check.Asset is null)
+                return false;
+
+            var tagLabel = FormatVersionTag(check.Release.TagName);
+            AppendLog($"[Обновление] Найдена новая версия Bypass {tagLabel}, скачивание...\n");
+
+            DownloadProgressPanel.IsVisible = true;
+            DownloadProgressBar.Progress = 0;
+            DownloadProgressLabel.Text = $"Загрузка Bypass {tagLabel}...";
+
+            var progress = new Progress<DownloadProgress>(p =>
+            {
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    DownloadProgressBar.Progress = p.Percentage;
+                    var mb = p.BytesReceived / (1024.0 * 1024.0);
+                    DownloadProgressLabel.Text = p.TotalBytes is > 0
+                        ? $"Bypass {tagLabel}: {p.Percentage * 100:F0}% ({mb:F1} MB)"
+                        : $"Bypass {tagLabel}: {mb:F1} MB";
+                });
+            });
+
+            var staged = await _selfUpdateService.DownloadAndStageUpdateAsync(
+                check.Release,
+                check.Asset,
+                check.PackageKind,
+                exePath!,
+                progress);
+
+            AppendLog($"[Обновление] Установка Bypass {tagLabel} и перезапуск...\n");
+            try { _processService.ForceKillAllRelatedProcesses(); } catch { }
+            try { _zapretService.ForceStop(); } catch { }
+
+            _selfUpdateService.PrepareAndLaunchUpdater(staged, Environment.ProcessId, launch: true);
+#if WINDOWS
+            MauiProgram.PrepareExitForSelfUpdate();
+#endif
+            Environment.Exit(0);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn(nameof(MainPage), $"Не удалось проверить/установить обновление Bypass: {ex.Message}");
+            AppendLog($"[Предупреждение] Не удалось обновить Bypass автоматически: {ErrorFormatter.Format(ex)}\n");
+            return false;
+        }
+        finally
+        {
+            DownloadProgressPanel.IsVisible = false;
+        }
     }
 
     private async void OnPowerButtonClicked(object? sender, EventArgs e)

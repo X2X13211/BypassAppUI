@@ -71,7 +71,10 @@ public abstract class GitHubClientBase : IDisposable
         return true;
     }
 
-    public async Task<GitHubRelease?> GetLatestReleaseAsync(bool includeReleasesListFallback = true, CancellationToken ct = default)
+    public async Task<GitHubRelease?> GetLatestReleaseAsync(
+        bool includeReleasesListFallback = true,
+        CancellationToken ct = default,
+        bool allowCacheFallback = true)
     {
         try
         {
@@ -112,7 +115,7 @@ public abstract class GitHubClientBase : IDisposable
                 return webRelease;
             }
 
-            return TryLoadReleaseCache();
+            return allowCacheFallback ? TryLoadReleaseCache() : null;
         }
         catch (OperationCanceledException)
         {
@@ -121,7 +124,7 @@ public abstract class GitHubClientBase : IDisposable
         catch (Exception ex)
         {
             _logger.Warn(GetType().Name, $"Не удалось получить релиз с GitHub ({RepoOwner}/{RepoName}): {ex.Message}");
-            return TryLoadReleaseCache();
+            return allowCacheFallback ? TryLoadReleaseCache() : null;
         }
     }
 

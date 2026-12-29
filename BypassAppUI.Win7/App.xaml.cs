@@ -3,6 +3,7 @@ using System.Net;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Threading;
+using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Abstractions;
 using AntigravityBypassUI.Core.Diagnostics;
 using AntigravityBypassUI.Core.Services;
@@ -54,10 +55,11 @@ public partial class App : Application
         var settings = new FileSettingsStore(Path.Combine(appDataDir, "win7-settings.json"));
         var driverController = new WinDivertDriverController(logger: _logger);
         var releaseService = new GitHubReleaseService(appDataDir, settings, _logger);
+        var selfUpdateService = new AppSelfUpdateService(appDataDir, settings, isWin7Edition: true, AppMetadata.CurrentVersion, _logger);
         _processService = new BypassProcessService(_logger);
         _zapretService = new ZapretService(appDataDir, settings, driverController, _logger);
 
-        var mainWindow = new MainWindow(releaseService, _processService, _zapretService, settings, _logger);
+        var mainWindow = new MainWindow(releaseService, _processService, _zapretService, selfUpdateService, settings, _logger);
         MainWindow = mainWindow;
         mainWindow.Show();
     }
