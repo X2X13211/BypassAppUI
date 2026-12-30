@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Reflection;
 using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Diagnostics;
 using AntigravityBypassUI.Core.Services;
@@ -125,7 +124,7 @@ internal static class Program
         }
         catch
         {
-            return Assembly.GetExecutingAssembly().Location;
+            return null;
         }
     }
 }
