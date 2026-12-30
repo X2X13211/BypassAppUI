@@ -81,8 +81,9 @@ WinDivert может вызвать реакцию антивируса. WinDive
 
 ## Структура решения
 
-- `Bypass.Core` — общая ООП-библиотека (`net8.0`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, парсер стратегий и терминала, диагностика и журналирование ошибок.
+- `Bypass.Core` — общая ООП-библиотека (`net8.0`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, безопасная распаковка архивов, парсер стратегий и терминала, диагностика и журналирование ошибок.
 - `AntigravityBypassUI` — клиент .NET MAUI (Windows 10/11).
+- `Bypass.Launcher` — самораспаковывающийся single-file загрузчик (`Bypass.exe`) для запуска без распаковки архива.
 - `Bypass.Tests` — функциональные и регрессионные xUnit-тесты (`net8.0`).
 
 ---
@@ -95,9 +96,10 @@ WinDivert может вызвать реакцию антивируса. WinDive
 # Тесты
 dotnet test Bypass.Tests\Bypass.Tests.csproj -c Release
 
-# Сборка для Windows 10 / 11 (папка)
+# Сборка для Windows 10 / 11 (папка и архив Bypass-win-x64.zip)
 dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -o publish\Bypass
+Compress-Archive -Path publish\Bypass\* -DestinationPath publish\Bypass-win-x64.zip -Force
 
-# Портативный один файл для Windows 10 / 11
-dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish\BypassSingle
+# Портативный один файл Bypass.exe (самораспаковывающийся загрузчик с полным UI-пакетом)
+dotnet publish Bypass.Launcher\Bypass.Launcher.csproj -f net8.0-windows -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish\SingleLauncher
 ```

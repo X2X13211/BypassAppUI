@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Net.Http;
 using AntigravityBypassUI.Core.Abstractions;
 using AntigravityBypassUI.Core.Compatibility;
@@ -114,31 +113,7 @@ public sealed class GitHubReleaseService : GitHubClientBase
         if (Directory.Exists(extractDir))
             Directory.Delete(extractDir, recursive: true);
 
-        Directory.CreateDirectory(extractDir);
-        var fullExtractRoot = Path.GetFullPath(extractDir)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-        using (var archive = ZipFile.OpenRead(downloadedFile))
-        {
-            foreach (var entry in archive.Entries)
-            {
-                var destPath = Path.GetFullPath(Path.Combine(extractDir, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-                if (!destPath.StartsWith(fullExtractRoot, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"Небезопасный путь в архиве: {entry.FullName}");
-
-                if (string.IsNullOrEmpty(entry.Name))
-                {
-                    Directory.CreateDirectory(destPath);
-                    continue;
-                }
-
-                var parent = Path.GetDirectoryName(destPath);
-                if (!string.IsNullOrWhiteSpace(parent))
-                    Directory.CreateDirectory(parent);
-
-                entry.ExtractToFile(destPath, overwrite: true);
-            }
-        }
+        ZipArchiveExtractor.ExtractSafely(downloadedFile, extractDir);
 
         if (PlatformCompat.IsWindows())
         {

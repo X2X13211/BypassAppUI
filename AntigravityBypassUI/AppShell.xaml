@@ -9,7 +9,7 @@
 
     <ShellContent
         x:Name="MainShellContent"
-        Title="Bypass v2.0.1"
+        Title="Bypass v2.0.2"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 

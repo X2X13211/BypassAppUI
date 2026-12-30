@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Bypass</AssemblyName>
+    <RootNamespace>AntigravityBypassUI.Launcher</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>2.0.2</Version>
+    <FileVersion>2.0.2.0</FileVersion>
+    <AssemblyTitle>Bypass</AssemblyTitle>
+    <Product>Bypass</Product>
+    <ApplicationIcon>..\AntigravityBypassUI\Resources\AppIcon\appicon.ico</ApplicationIcon>
+    <ApplicationManifest>..\AntigravityBypassUI\Platforms\Windows\app.manifest</ApplicationManifest>
+    <PayloadZipPath Condition="'$(PayloadZipPath)' == ''">$(MSBuildProjectDirectory)\..\publish\Bypass-win-x64.zip</PayloadZipPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="Exists('$(PayloadZipPath)')">
+    <EmbeddedResource Include="$(PayloadZipPath)" LogicalName="Bypass.Payload.zip" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bypass.Core\Bypass.Core.csproj" />
+  </ItemGroup>
+
+</Project>

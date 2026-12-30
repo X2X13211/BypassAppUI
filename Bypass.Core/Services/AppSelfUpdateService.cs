@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using System.Net.Http;
 using System.Text;
 using AntigravityBypassUI.Core.Abstractions;
@@ -29,6 +28,8 @@ public sealed record SelfUpdateCheckResult(
 
 public sealed class AppSelfUpdateService : GitHubClientBase
 {
+    public const string LauncherExecutableEnvVar = "BYPASS_LAUNCHER_EXE";
+
     private readonly string _updatesDir;
     private readonly IAppLogger _logger;
     private readonly SemaphoreSlim _updateLock = new(1, 1);
@@ -66,11 +67,33 @@ public sealed class AppSelfUpdateService : GitHubClientBase
             return false;
 
         // In MAUI folder publish, Bypass.dll always resides alongside Bypass.exe.
-        // In single-file publish, Bypass.dll is bundled inside the executable.
+        // In single-file launcher publish, Bypass.exe resides outside the extracted runtime folder.
         return File.Exists(Path.Combine(dir, "Bypass.dll"));
     }
 
-    public static string? GetCurrentExecutablePath()
+    public static string? GetCurrentExecutablePath() =>
+        ResolveSelfUpdateTarget().TargetExePath;
+
+    public static (string? TargetExePath, bool IsFolderInstall) ResolveSelfUpdateTarget(
+        string? explicitExePath = null,
+        string? launcherExePath = null,
+        string? processExePath = null)
+    {
+        var effectiveLauncher = launcherExePath ?? Environment.GetEnvironmentVariable(LauncherExecutableEnvVar);
+        if (!string.IsNullOrWhiteSpace(effectiveLauncher) && File.Exists(effectiveLauncher))
+        {
+            if (string.IsNullOrWhiteSpace(explicitExePath)
+                || string.Equals(Path.GetFullPath(explicitExePath), Path.GetFullPath(effectiveLauncher), StringComparison.OrdinalIgnoreCase))
+            {
+                return (effectiveLauncher, false);
+            }
+        }
+
+        var resolved = explicitExePath ?? processExePath ?? GetCurrentProcessExecutablePath();
+        return (resolved, IsFolderInstall(resolved));
+    }
+
+    private static string? GetCurrentProcessExecutablePath()
     {
         if (!string.IsNullOrWhiteSpace(Environment.ProcessPath))
             return Environment.ProcessPath;
@@ -110,14 +133,16 @@ public sealed class AppSelfUpdateService : GitHubClientBase
         return (singleExe, SelfUpdatePackageKind.SingleFileExe);
     }
 
-    public async Task<SelfUpdateCheckResult> CheckForUpdateAsync(string? currentExePath = null, CancellationToken ct = default)
+    public async Task<SelfUpdateCheckResult> CheckForUpdateAsync(
+        string? currentExePath = null,
+        CancellationToken ct = default,
+        string? launcherExePathOverride = null)
     {
         var release = await GetLatestReleaseAsync(includeReleasesListFallback: false, ct, allowCacheFallback: false).ConfigureAwait(false);
         if (release is null || !AppVersionComparer.IsNewerVersion(CurrentVersion, release.TagName))
             return new SelfUpdateCheckResult(false, release, null, SelfUpdatePackageKind.SingleFileExe);
 
-        var exePath = currentExePath ?? GetCurrentExecutablePath();
-        var isFolder = IsFolderInstall(exePath);
+        var (_, isFolder) = ResolveSelfUpdateTarget(currentExePath, launcherExePathOverride);
         var (asset, kind) = SelectSelfUpdateAsset(release, isFolder);
 
         return new SelfUpdateCheckResult(asset is not null, release, asset, kind);
@@ -152,7 +177,7 @@ public sealed class AppSelfUpdateService : GitHubClientBase
 
             var extractDir = Path.Combine(_updatesDir, "extracted");
             SafeDeleteDirectory(extractDir);
-            ExtractZipSafely(downloadedPath, extractDir);
+            ZipArchiveExtractor.ExtractSafely(downloadedPath, extractDir);
 
             var subDirs = Directory.GetDirectories(extractDir);
             var topFiles = Directory.GetFiles(extractDir);
@@ -279,33 +304,6 @@ public sealed class AppSelfUpdateService : GitHubClientBase
         var header = new byte[2];
         if (stream.Read(header, 0, 2) != 2 || header[0] != (byte)'M' || header[1] != (byte)'Z')
             throw new InvalidDataException("Скачанный файл не является корректным исполняемым файлом Windows.");
-    }
-
-    private static void ExtractZipSafely(string zipPath, string destinationDir)
-    {
-        Directory.CreateDirectory(destinationDir);
-        var fullDestRoot = Path.GetFullPath(destinationDir)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-        using var archive = ZipFile.OpenRead(zipPath);
-        foreach (var entry in archive.Entries)
-        {
-            var destPath = Path.GetFullPath(Path.Combine(destinationDir, entry.FullName.Replace('/', Path.DirectorySeparatorChar)));
-            if (!destPath.StartsWith(fullDestRoot, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException($"Небезопасный путь в архиве: {entry.FullName}");
-
-            if (string.IsNullOrEmpty(entry.Name))
-            {
-                Directory.CreateDirectory(destPath);
-                continue;
-            }
-
-            var parent = Path.GetDirectoryName(destPath);
-            if (!string.IsNullOrWhiteSpace(parent))
-                Directory.CreateDirectory(parent);
-
-            entry.ExtractToFile(destPath, overwrite: true);
-        }
     }
 
     private static void SafeDeleteDirectory(string path)

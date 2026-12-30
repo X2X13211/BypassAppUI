@@ -14,8 +14,48 @@ public sealed class AppSelfUpdateServiceTests
     public void AppMetadata_FormatsVersionAndWindowTitleCorrectly()
     {
         Assert.False(string.IsNullOrWhiteSpace(AppMetadata.CurrentVersion));
-        Assert.Equal("2.0.1", AppMetadata.CurrentVersion);
+        Assert.Equal("2.0.2", AppMetadata.CurrentVersion);
         Assert.Equal($"Bypass v{AppMetadata.CurrentVersion}", AppMetadata.WindowTitle);
+    }
+
+    [Fact]
+    public void ResolveSelfUpdateTarget_PrefersLauncherExecutableAsSingleFileWhenLaunchedFromWrapper()
+    {
+        using var temp = new TempDirectoryScope();
+        var launcherExe = temp.SubPath("Downloads", "Bypass.exe");
+        var runtimeDir = temp.SubPath("AppData", "runtime", "2.0.2-abc");
+        Directory.CreateDirectory(Path.GetDirectoryName(launcherExe)!);
+        Directory.CreateDirectory(runtimeDir);
+        File.WriteAllBytes(launcherExe, BuildFakePeBytes());
+
+        var runtimeExe = Path.Combine(runtimeDir, "Bypass.exe");
+        File.WriteAllBytes(runtimeExe, BuildFakePeBytes());
+        File.WriteAllText(Path.Combine(runtimeDir, "Bypass.dll"), "runtime-marker");
+
+        // When launched via self-extracting wrapper (BYPASS_LAUNCHER_EXE set), self-update targets the wrapper EXE.
+        var (wrappedTarget, wrappedIsFolder) = AppSelfUpdateService.ResolveSelfUpdateTarget(
+            explicitExePath: null,
+            launcherExePath: launcherExe,
+            processExePath: runtimeExe);
+        Assert.Equal(launcherExe, wrappedTarget);
+        Assert.False(wrappedIsFolder);
+
+        // Even if the launcher lives in a directory containing Bypass.dll, explicit check still treats wrapper as SingleFileExe.
+        File.WriteAllText(Path.Combine(Path.GetDirectoryName(launcherExe)!, "Bypass.dll"), "stray");
+        var (sameDirTarget, sameDirIsFolder) = AppSelfUpdateService.ResolveSelfUpdateTarget(
+            explicitExePath: launcherExe,
+            launcherExePath: launcherExe,
+            processExePath: runtimeExe);
+        Assert.Equal(launcherExe, sameDirTarget);
+        Assert.False(sameDirIsFolder);
+
+        // Without wrapper env var, extracted folder install updates via Bypass-win-x64.zip.
+        var (folderTarget, folderIsFolder) = AppSelfUpdateService.ResolveSelfUpdateTarget(
+            explicitExePath: null,
+            launcherExePath: string.Empty,
+            processExePath: runtimeExe);
+        Assert.Equal(runtimeExe, folderTarget);
+        Assert.True(folderIsFolder);
     }
 
     [Theory]

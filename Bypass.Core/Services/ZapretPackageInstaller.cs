@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using System.Security.Cryptography;
 using AntigravityBypassUI.Core.Abstractions;
 using AntigravityBypassUI.Core.Compatibility;
@@ -72,7 +71,7 @@ public sealed class ZapretPackageInstaller
         try
         {
             SafeDeleteDirectory(extractTemp);
-            ExtractZipSafely(zipPath, extractTemp);
+            ZipArchiveExtractor.ExtractSafely(zipPath, extractTemp);
 
             var subDirs = Directory.GetDirectories(extractTemp);
             var topFiles = Directory.GetFiles(extractTemp);
@@ -221,35 +220,6 @@ public sealed class ZapretPackageInstaller
             {
                 // Ignore if stale file cannot be deleted.
             }
-        }
-    }
-
-    private static void ExtractZipSafely(string zipPath, string destinationDir)
-    {
-        Directory.CreateDirectory(destinationDir);
-        var fullDestRoot = Path.GetFullPath(destinationDir)
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-
-        using var archive = ZipFile.OpenRead(zipPath);
-        foreach (var entry in archive.Entries)
-        {
-            var normalizedName = entry.FullName.Replace('/', Path.DirectorySeparatorChar);
-            var destPath = Path.GetFullPath(Path.Combine(destinationDir, normalizedName));
-
-            if (!destPath.StartsWith(fullDestRoot, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidDataException($"Небезопасный путь в архиве: {entry.FullName}");
-
-            if (string.IsNullOrEmpty(entry.Name))
-            {
-                Directory.CreateDirectory(destPath);
-                continue;
-            }
-
-            var parent = Path.GetDirectoryName(destPath);
-            if (!string.IsNullOrWhiteSpace(parent))
-                Directory.CreateDirectory(parent);
-
-            entry.ExtractToFile(destPath, overwrite: true);
         }
     }
 
