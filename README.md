@@ -58,7 +58,7 @@ WinDivert может вызвать реакцию антивируса. WinDive
 - **Проверка и обновление**: кнопка **«Проверить»** тестирует доступность YouTube и Discord, а **«Обновить»** загружает свежие списки и релиз.
 
 ### 3. Интерфейс и удобство
-- **Автообновление самой программы (`Bypass.exe` / `Bypass-Win7.exe`)**: при запуске приложение проверяет новые релизы `X2X13211/BypassAppUI` на GitHub, скачивает обновление (один `.exe` или архив `Bypass-win-x64.zip` для распакованной версии), аккуратно заменяет файлы после выхода и перезапускается.
+- **Автообновление самой программы (`Bypass.exe`)**: при запуске приложение проверяет новые релизы `X2X13211/BypassAppUI` на GitHub, скачивает обновление (один `.exe` или архив `Bypass-win-x64.zip` для распакованной версии), аккуратно заменяет файлы после выхода и перезапускается.
 - **Две темы оформления**: переключатель в шапке плавно меняет оформление между темами **«Grafit»** и **«Ocean»**.
 - **Раздельные журналы событий**: у Antigravity Bypass и Zapret отдельные журналы логов, с кнопками **«Копировать»** и **«Очистить»**.
 - **Системный трей и чистое завершение**: приложение отображается в системном трее Windows, а при закрытии окна автоматически завершает все связанные процессы (`antigravity-bypass-windows`, `winws2.exe`).
@@ -81,18 +81,18 @@ WinDivert может вызвать реакцию антивируса. WinDive
 
 ## Структура решения
 
-- `Bypass.Core` — общая ООП-библиотека (`net8.0;net472`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, парсер стратегий и терминала, диагностика и журналирование ошибок.
+- `Bypass.Core` — общая ООП-библиотека (`net8.0`): работа с GitHub Releases, безопасный атомарный установщик Zapret с выгрузкой драйвера `WinDivert`, парсер стратегий и терминала, диагностика и журналирование ошибок.
 - `AntigravityBypassUI` — клиент .NET MAUI (Windows 10/11).
-- `Bypass.Tests` — функциональные и регрессионные xUnit-тесты для `net8.0` и `net472`.
+- `Bypass.Tests` — функциональные и регрессионные xUnit-тесты (`net8.0`).
 
 ---
 
 ## Сборка и тестирование из исходников
 
-Требуется **.NET 8 / .NET 9 SDK** с рабочей нагрузкой **.NET MAUI** и Targeting Pack **.NET Framework 4.7.2**:
+Требуется **.NET 8 / .NET 9 SDK** с рабочей нагрузкой **.NET MAUI**:
 
 ```powershell
-# Тесты (net8.0 + net472)
+# Тесты
 dotnet test Bypass.Tests\Bypass.Tests.csproj -c Release
 
 # Сборка для Windows 10 / 11 (папка)
@@ -100,7 +100,4 @@ dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows1
 
 # Портативный один файл для Windows 10 / 11
 dotnet publish AntigravityBypassUI\AntigravityBypassUI.csproj -f net8.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish\BypassSingle
-
-# Автономный .exe для Windows 7 SP1
-dotnet build BypassAppUI.Win7\BypassAppUI.Win7.csproj -c Release
 ```

@@ -63,7 +63,6 @@ public static class MauiProgram
             new AppSelfUpdateService(
                 FileSystem.AppDataDirectory,
                 sp.GetRequiredService<ISettingsStore>(),
-                isWin7Edition: false,
                 currentVersion: AppMetadata.CurrentVersion,
                 logger: sp.GetRequiredService<IAppLogger>()));
         builder.Services.AddSingleton(sp =>
@@ -102,6 +101,13 @@ public static class MauiProgram
 
             if (appWindow is not null)
             {
+                appWindow.Title = AppMetadata.WindowTitle;
+
+                if (appWindow.Presenter is OverlappedPresenter initialPresenter)
+                {
+                    initialPresenter.IsMaximizable = false;
+                    initialPresenter.IsResizable = false;
+                }
                 void ShutdownAll()
                 {
                     if (Interlocked.Exchange(ref _shuttingDown, 1) != 0)
@@ -126,7 +132,7 @@ public static class MauiProgram
                 try
                 {
                     _trayIcon?.Dispose();
-                    _trayIcon = new TrayIconService(hwnd, iconPath, "Bypass", ShutdownAll);
+                    _trayIcon = new TrayIconService(hwnd, iconPath, AppMetadata.WindowTitle, ShutdownAll);
                 }
                 catch (Exception ex)
                 {
@@ -145,6 +151,11 @@ public static class MauiProgram
                     {
                         if (args.DidPresenterChange && appWindow.Presenter is OverlappedPresenter p)
                         {
+                            p.IsMaximizable = false;
+                            p.IsResizable = false;
+                            if (p.State == OverlappedPresenterState.Maximized)
+                                p.Restore();
+
                             var isMinimized = p.State == OverlappedPresenterState.Minimized;
                             WindowActiveChanged?.Invoke(!isMinimized && appWindow.IsVisible);
                             if (isMinimized)

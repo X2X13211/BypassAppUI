@@ -24,7 +24,7 @@ public sealed class GitHubReleaseClientTests
     }
 
     [Fact]
-    public void JsonCodec_RoundTripsGitHubReleaseAcrossTargetFrameworks()
+    public void JsonCodec_RoundTripsGitHubRelease()
     {
         const string sampleJson = """
             {

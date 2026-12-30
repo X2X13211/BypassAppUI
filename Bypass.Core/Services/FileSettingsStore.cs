@@ -16,7 +16,7 @@ public sealed class FileSettingsStore : ISettingsStore
             ? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "AntigravityBypassUI",
-                "BypassWin7",
+                "Bypass",
                 "settings.json")
             : settingsFilePath!;
 

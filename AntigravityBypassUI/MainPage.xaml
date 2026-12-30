@@ -181,7 +181,7 @@
             </Border>
 
             <!-- Content Split (Layout matching screenshot 8) -->
-            <Grid Grid.Row="1" ColumnDefinitions="412,*" ColumnSpacing="16">
+            <Grid Grid.Row="1" ColumnDefinitions="309,*" ColumnSpacing="16">
 
                 <!-- Left Column: Current Status Card -->
                 <Border Grid.Column="0" Style="{StaticResource GlassCardStyle}">
@@ -271,7 +271,7 @@
                                                         LeadingIconSource="icon_settings.png"
                                                         Clicked="OnSettingsClicked" />
 
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Grid ColumnDefinitions="1.3*,*" ColumnSpacing="10">
                                 <controls:LiquidGlassButton Grid.Column="0"
                                                             Text="Поддержка"
                                                             LeadingIconSource="icon_support.png"
@@ -554,9 +554,9 @@
 
                                         <!-- Right Controls: Стратегия -> Проверить -> Обновить -->
                                         <Grid Grid.Column="1"
-                                              ColumnDefinitions="175,175,175"
+                                              ColumnDefinitions="1.35*,*,*"
                                               ColumnSpacing="10"
-                                              HorizontalOptions="End"
+                                              HorizontalOptions="Fill"
                                               VerticalOptions="Center">
                                             <controls:LiquidGlassButton x:Name="ZapretStrategyButton"
                                                                         Grid.Column="0"
@@ -1113,8 +1113,9 @@
                                     <Border Grid.Column="0"
                                             BackgroundColor="#16FFFFFF"
                                             StrokeThickness="1"
-                                            StrokeShape="RoundRectangle 14"
-                                            Padding="12,10"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="12,0"
+                                            HeightRequest="34"
                                             VerticalOptions="Center">
                                         <Border.Stroke>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -1132,8 +1133,12 @@
                                     </Border>
                                     <controls:LiquidGlassButton Grid.Column="1"
                                                                 IconSource="icon_copy.png"
-                                                                WidthRequest="44"
-                                                                CornerRadius="14"
+                                                                WidthRequest="34"
+                                                                ButtonHeight="34"
+                                                                InnerPadding="8"
+                                                                IconSize="14"
+                                                                CornerRadius="12"
+                                                                VerticalOptions="Center"
                                                                 CommandParameter="0x3d52Ce15B7Be734c53fc9526ECbAB8267b63d66E"
                                                                 Clicked="OnCopyWalletClicked" />
                                 </Grid>
@@ -1149,8 +1154,9 @@
                                     <Border Grid.Column="0"
                                             BackgroundColor="#16FFFFFF"
                                             StrokeThickness="1"
-                                            StrokeShape="RoundRectangle 14"
-                                            Padding="12,10"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="12,0"
+                                            HeightRequest="34"
                                             VerticalOptions="Center">
                                         <Border.Stroke>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -1168,8 +1174,12 @@
                                     </Border>
                                     <controls:LiquidGlassButton Grid.Column="1"
                                                                 IconSource="icon_copy.png"
-                                                                WidthRequest="44"
-                                                                CornerRadius="14"
+                                                                WidthRequest="34"
+                                                                ButtonHeight="34"
+                                                                InnerPadding="8"
+                                                                IconSize="14"
+                                                                CornerRadius="12"
+                                                                VerticalOptions="Center"
                                                                 CommandParameter="TEzAAtn4VhndqEaAyuCM78xh5W2gCjwWEo"
                                                                 Clicked="OnCopyWalletClicked" />
                                 </Grid>
@@ -1185,8 +1195,9 @@
                                     <Border Grid.Column="0"
                                             BackgroundColor="#16FFFFFF"
                                             StrokeThickness="1"
-                                            StrokeShape="RoundRectangle 14"
-                                            Padding="12,10"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="12,0"
+                                            HeightRequest="34"
                                             VerticalOptions="Center">
                                         <Border.Stroke>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -1204,8 +1215,12 @@
                                     </Border>
                                     <controls:LiquidGlassButton Grid.Column="1"
                                                                 IconSource="icon_copy.png"
-                                                                WidthRequest="44"
-                                                                CornerRadius="14"
+                                                                WidthRequest="34"
+                                                                ButtonHeight="34"
+                                                                InnerPadding="8"
+                                                                IconSize="14"
+                                                                CornerRadius="12"
+                                                                VerticalOptions="Center"
                                                                 CommandParameter="bc1qhqew3mrvp47uk2vevt5sctp7p2x9m7m5kkchve"
                                                                 Clicked="OnCopyWalletClicked" />
                                 </Grid>
@@ -1221,8 +1236,9 @@
                                     <Border Grid.Column="0"
                                             BackgroundColor="#16FFFFFF"
                                             StrokeThickness="1"
-                                            StrokeShape="RoundRectangle 14"
-                                            Padding="12,10"
+                                            StrokeShape="RoundRectangle 12"
+                                            Padding="12,0"
+                                            HeightRequest="34"
                                             VerticalOptions="Center">
                                         <Border.Stroke>
                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -1240,8 +1256,12 @@
                                     </Border>
                                     <controls:LiquidGlassButton Grid.Column="1"
                                                                 IconSource="icon_copy.png"
-                                                                WidthRequest="44"
-                                                                CornerRadius="14"
+                                                                WidthRequest="34"
+                                                                ButtonHeight="34"
+                                                                InnerPadding="8"
+                                                                IconSize="14"
+                                                                CornerRadius="12"
+                                                                VerticalOptions="Center"
                                                                 CommandParameter="LS83ERpnQTQKyZRr55e5NrqVKXnMquhQsm"
                                                                 Clicked="OnCopyWalletClicked" />
                                 </Grid>

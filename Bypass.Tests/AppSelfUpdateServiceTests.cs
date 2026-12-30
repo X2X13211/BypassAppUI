@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http;
 using System.Text;
+using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Services;
 using AntigravityBypassUI.Models;
 
@@ -9,6 +10,14 @@ namespace Bypass.Tests;
 
 public sealed class AppSelfUpdateServiceTests
 {
+    [Fact]
+    public void AppMetadata_FormatsVersionAndWindowTitleCorrectly()
+    {
+        Assert.False(string.IsNullOrWhiteSpace(AppMetadata.CurrentVersion));
+        Assert.Equal("2.0.1", AppMetadata.CurrentVersion);
+        Assert.Equal($"Bypass v{AppMetadata.CurrentVersion}", AppMetadata.WindowTitle);
+    }
+
     [Theory]
     [InlineData("1.0.3", "v2.0.0", true)]
     [InlineData("2.0.0", "v2.0.0", false)]
@@ -24,7 +33,7 @@ public sealed class AppSelfUpdateServiceTests
     }
 
     [Fact]
-    public void SelectSelfUpdateAsset_MatchesSingleFileFolderAndWin7Correctly()
+    public void SelectSelfUpdateAsset_MatchesSingleFileAndFolderArchiveCorrectly()
     {
         using var temp = new TempDirectoryScope();
         var release = new GitHubRelease
@@ -33,22 +42,16 @@ public sealed class AppSelfUpdateServiceTests
             Assets =
             [
                 new GitHubAsset { Name = "Bypass.exe", BrowserDownloadUrl = "https://example.test/Bypass.exe" },
-                new GitHubAsset { Name = "Bypass-win-x64.zip", BrowserDownloadUrl = "https://example.test/Bypass-win-x64.zip" },
-                new GitHubAsset { Name = "Bypass-Win7.exe", BrowserDownloadUrl = "https://example.test/Bypass-Win7.exe" }
+                new GitHubAsset { Name = "Bypass-win-x64.zip", BrowserDownloadUrl = "https://example.test/Bypass-win-x64.zip" }
             ]
         };
 
-        using var win7Updater = new AppSelfUpdateService(temp.SubPath("Win7Data"), new InMemorySettingsStore(), isWin7Edition: true, "1.0.3", new NullAppLogger());
-        var (win7Asset, win7Kind) = win7Updater.SelectSelfUpdateAsset(release, isFolderInstall: false);
-        Assert.Equal("Bypass-Win7.exe", win7Asset?.Name);
-        Assert.Equal(SelfUpdatePackageKind.SingleFileExe, win7Kind);
-
-        using var win10Updater = new AppSelfUpdateService(temp.SubPath("Win10Data"), new InMemorySettingsStore(), isWin7Edition: false, "1.0.3", new NullAppLogger());
-        var (singleAsset, singleKind) = win10Updater.SelectSelfUpdateAsset(release, isFolderInstall: false);
+        using var updater = new AppSelfUpdateService(temp.SubPath("AppData"), new InMemorySettingsStore(), "1.0.3", new NullAppLogger());
+        var (singleAsset, singleKind) = updater.SelectSelfUpdateAsset(release, isFolderInstall: false);
         Assert.Equal("Bypass.exe", singleAsset?.Name);
         Assert.Equal(SelfUpdatePackageKind.SingleFileExe, singleKind);
 
-        var (folderAsset, folderKind) = win10Updater.SelectSelfUpdateAsset(release, isFolderInstall: true);
+        var (folderAsset, folderKind) = updater.SelectSelfUpdateAsset(release, isFolderInstall: true);
         Assert.Equal("Bypass-win-x64.zip", folderAsset?.Name);
         Assert.Equal(SelfUpdatePackageKind.FolderArchiveZip, folderKind);
     }
@@ -77,7 +80,7 @@ public sealed class AppSelfUpdateServiceTests
         });
 
         using var client = new HttpClient(handler);
-        using var service = new AppSelfUpdateService(appData, new InMemorySettingsStore(), isWin7Edition: false, "1.0.3", new NullAppLogger(), client);
+        using var service = new AppSelfUpdateService(appData, new InMemorySettingsStore(), "1.0.3", new NullAppLogger(), client);
 
         var check = await service.CheckForUpdateAsync(targetExe);
         Assert.True(check.UpdateAvailable);
@@ -124,7 +127,7 @@ public sealed class AppSelfUpdateServiceTests
         });
 
         using var client = new HttpClient(handler);
-        using var service = new AppSelfUpdateService(appData, new InMemorySettingsStore(), isWin7Edition: false, "1.0.3", new NullAppLogger(), client);
+        using var service = new AppSelfUpdateService(appData, new InMemorySettingsStore(), "1.0.3", new NullAppLogger(), client);
 
         var check = await service.CheckForUpdateAsync(targetExe);
         Assert.True(check.UpdateAvailable);
@@ -144,13 +147,13 @@ public sealed class AppSelfUpdateServiceTests
         using var temp = new TempDirectoryScope();
         var handler = new FakeHttpMessageHandler(_ => FakeHttpMessageHandler.Bytes(HttpStatusCode.OK, Encoding.UTF8.GetBytes("<html>Not Found</html>")));
         using var client = new HttpClient(handler);
-        using var service = new AppSelfUpdateService(temp.SubPath("AppData"), new InMemorySettingsStore(), isWin7Edition: true, "1.0.3", new NullAppLogger(), client);
+        using var service = new AppSelfUpdateService(temp.SubPath("AppData"), new InMemorySettingsStore(), "1.0.3", new NullAppLogger(), client);
 
         var release = new GitHubRelease { TagName = "v2.0.0" };
-        var asset = new GitHubAsset { Name = "Bypass-Win7.exe", BrowserDownloadUrl = "https://example.test/Bypass-Win7.exe" };
+        var asset = new GitHubAsset { Name = "Bypass.exe", BrowserDownloadUrl = "https://example.test/Bypass.exe" };
 
         await Assert.ThrowsAsync<InvalidDataException>(() =>
-            service.DownloadAndStageUpdateAsync(release, asset, SelfUpdatePackageKind.SingleFileExe, temp.SubPath("Bypass-Win7.exe")));
+            service.DownloadAndStageUpdateAsync(release, asset, SelfUpdatePackageKind.SingleFileExe, temp.SubPath("Bypass.exe")));
     }
 
     private static byte[] BuildFakePeBytes()

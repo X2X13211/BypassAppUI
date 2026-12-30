@@ -31,7 +31,6 @@ public sealed class AppSelfUpdateService : GitHubClientBase
 {
     private readonly string _updatesDir;
     private readonly IAppLogger _logger;
-    private readonly bool _isWin7Edition;
     private readonly SemaphoreSlim _updateLock = new(1, 1);
 
     public string CurrentVersion { get; }
@@ -39,7 +38,6 @@ public sealed class AppSelfUpdateService : GitHubClientBase
     public AppSelfUpdateService(
         string appDataDirectory,
         ISettingsStore settings,
-        bool isWin7Edition,
         string? currentVersion = null,
         IAppLogger? logger = null,
         HttpClient? httpClient = null)
@@ -52,16 +50,15 @@ public sealed class AppSelfUpdateService : GitHubClientBase
             logger ?? new FileAppLogger(),
             httpClient)
     {
-        _isWin7Edition = isWin7Edition;
         CurrentVersion = string.IsNullOrWhiteSpace(currentVersion) ? AppMetadata.CurrentVersion : currentVersion!;
         _logger = logger ?? new FileAppLogger();
         _updatesDir = Path.Combine(appDataDirectory, "self-update");
         Directory.CreateDirectory(_updatesDir);
     }
 
-    public static bool IsFolderInstall(string? executablePath, bool isWin7Edition)
+    public static bool IsFolderInstall(string? executablePath)
     {
-        if (isWin7Edition || string.IsNullOrWhiteSpace(executablePath))
+        if (string.IsNullOrWhiteSpace(executablePath))
             return false;
 
         var dir = Path.GetDirectoryName(executablePath);
@@ -75,10 +72,9 @@ public sealed class AppSelfUpdateService : GitHubClientBase
 
     public static string? GetCurrentExecutablePath()
     {
-#if !NET472
         if (!string.IsNullOrWhiteSpace(Environment.ProcessPath))
             return Environment.ProcessPath;
-#endif
+
         try
         {
             return Process.GetCurrentProcess().MainModule?.FileName;
@@ -94,23 +90,13 @@ public sealed class AppSelfUpdateService : GitHubClientBase
         if (release.Assets.Count == 0)
             return (null, SelfUpdatePackageKind.SingleFileExe);
 
-        if (_isWin7Edition)
-        {
-            var win7 = release.Assets.FirstOrDefault(a =>
-                           a.Name.Equals("Bypass-Win7.exe", StringComparison.OrdinalIgnoreCase))
-                       ?? release.Assets.FirstOrDefault(a =>
-                           a.Name.IndexOf("win7", StringComparison.OrdinalIgnoreCase) >= 0
-                           && a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
-            return (win7, SelfUpdatePackageKind.SingleFileExe);
-        }
-
         if (isFolderInstall)
         {
             var zip = release.Assets.FirstOrDefault(a =>
                           a.Name.Equals("Bypass-win-x64.zip", StringComparison.OrdinalIgnoreCase))
                       ?? release.Assets.FirstOrDefault(a =>
                           a.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)
-                          && a.Name.IndexOf("win", StringComparison.OrdinalIgnoreCase) >= 0);
+                          && a.Name.Contains("win", StringComparison.OrdinalIgnoreCase));
 
             if (zip is not null)
                 return (zip, SelfUpdatePackageKind.FolderArchiveZip);
@@ -119,8 +105,7 @@ public sealed class AppSelfUpdateService : GitHubClientBase
         var singleExe = release.Assets.FirstOrDefault(a =>
                             a.Name.Equals("Bypass.exe", StringComparison.OrdinalIgnoreCase))
                         ?? release.Assets.FirstOrDefault(a =>
-                            a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                            && a.Name.IndexOf("win7", StringComparison.OrdinalIgnoreCase) < 0);
+                            a.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
 
         return (singleExe, SelfUpdatePackageKind.SingleFileExe);
     }
@@ -132,7 +117,7 @@ public sealed class AppSelfUpdateService : GitHubClientBase
             return new SelfUpdateCheckResult(false, release, null, SelfUpdatePackageKind.SingleFileExe);
 
         var exePath = currentExePath ?? GetCurrentExecutablePath();
-        var isFolder = IsFolderInstall(exePath, _isWin7Edition);
+        var isFolder = IsFolderInstall(exePath);
         var (asset, kind) = SelectSelfUpdateAsset(release, isFolder);
 
         return new SelfUpdateCheckResult(asset is not null, release, asset, kind);

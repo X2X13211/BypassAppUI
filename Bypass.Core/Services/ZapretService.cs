@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Text;
 using AntigravityBypassUI.Core.Abstractions;
-using AntigravityBypassUI.Core.Compatibility;
 using AntigravityBypassUI.Core.Diagnostics;
 using AntigravityBypassUI.Core.Models;
 using AntigravityBypassUI.Models;
@@ -294,7 +293,7 @@ public sealed class ZapretService : GitHubClientBase
         {
             if (_winwsProcess is { HasExited: false })
             {
-                _winwsProcess.KillProcessTree();
+                _winwsProcess.Kill(entireProcessTree: true);
                 if (waitForExit)
                     _winwsProcess.WaitForExit(600);
             }

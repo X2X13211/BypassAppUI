@@ -18,7 +18,6 @@
     <!-- Specular Borders & Hairlines -->
     <Color x:Key="GlassBorderHero">#C9EDF8FF</Color>
     <Color x:Key="GlassBorderCard">#70EDF8FF</Color>
-    <Color x:Key="GlassBorderButton">#3BEDF8FF</Color>
     <Color x:Key="GlassBorderAction">#C9EDF8FF</Color>
     <Color x:Key="GlassBorderSub">#33EDF8FF</Color>
     <Color x:Key="GlassHairline">#1AB9D0F5</Color>
@@ -60,36 +59,6 @@
         <GradientStop Color="#1CD7EDFF" Offset="0.0" />
         <GradientStop Color="#0CAECCF0" Offset="0.35" />
         <GradientStop Color="#1291B6DD" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassButtonHoverBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#4CEAF6FF" Offset="0.0" />
-        <GradientStop Color="#3090C2F5" Offset="0.38" />
-        <GradientStop Color="#2CA5B4FC" Offset="0.72" />
-        <GradientStop Color="#3EFFFFFF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassPrimaryNormalBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#DCE8F4FF" Offset="0.0" />
-        <GradientStop Color="#C4C8D8EC" Offset="0.55" />
-        <GradientStop Color="#D6DCEAF8" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassPrimaryHoverBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#F8FFFFFF" Offset="0.0" />
-        <GradientStop Color="#E8B8D8F8" Offset="0.5" />
-        <GradientStop Color="#F2E2EEFF" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassDangerNormalBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#28FB7185" Offset="0.0" />
-        <GradientStop Color="#14FB7185" Offset="1.0" />
-    </LinearGradientBrush>
-
-    <LinearGradientBrush x:Key="GlassDangerHoverBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#52FB7185" Offset="0.0" />
-        <GradientStop Color="#38F43F5E" Offset="0.55" />
-        <GradientStop Color="#38FFFFFF" Offset="1.0" />
     </LinearGradientBrush>
 
 </ResourceDictionary>

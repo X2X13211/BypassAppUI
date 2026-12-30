@@ -1,3 +1,4 @@
+using AntigravityBypassUI.Core;
 using AntigravityBypassUI.Core.Services;
 
 namespace AntigravityBypassUI;
@@ -14,11 +15,13 @@ public partial class App : Application
     {
         var window = new Window(new AppShell())
         {
-            Title = "Bypass",
-            Width = 1140,
-            Height = 540,
-            MinimumWidth = 940,
-            MinimumHeight = 480
+            Title = AppMetadata.WindowTitle,
+            Width = 1072,
+            Height = 826,
+            MinimumWidth = 1072,
+            MinimumHeight = 826,
+            MaximumWidth = 1072,
+            MaximumHeight = 826
         };
 
         window.Destroying += (_, _) => CleanupServices(dispose: true);

@@ -92,7 +92,7 @@ public sealed class GitHubReleaseService : GitHubClientBase
                 DownloadedAt = DateTimeOffset.Now
             };
 
-            await FrameworkExtensions.WriteAllTextAsync(
+            await File.WriteAllTextAsync(
                 _metadataPath,
                 JsonCodec.SerializeInstalledBinary(info),
                 ct).ConfigureAwait(false);
@@ -152,7 +152,6 @@ public sealed class GitHubReleaseService : GitHubClientBase
 
     private static void EnsureUnixExecutable(string path)
     {
-#if !NET472
         if (PlatformCompat.IsWindows() || !File.Exists(path))
             return;
 
@@ -165,7 +164,6 @@ public sealed class GitHubReleaseService : GitHubClientBase
         {
             // Ignore on unsupported filesystems.
         }
-#endif
     }
 
     public override void Dispose()

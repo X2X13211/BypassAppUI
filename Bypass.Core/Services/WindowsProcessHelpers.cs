@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using AntigravityBypassUI.Core.Abstractions;
-using AntigravityBypassUI.Core.Compatibility;
 
 namespace AntigravityBypassUI.Core.Services;
 
@@ -27,7 +26,7 @@ public sealed class WindowsCommandRunner : ICommandRunner
             var stderrTask = proc.StandardError.ReadToEndAsync();
             if (!proc.WaitForExit(timeoutMs))
             {
-                try { proc.KillProcessTree(); } catch { }
+                try { proc.Kill(entireProcessTree: true); } catch { }
                 return new CommandExecutionResult(-1, string.Empty, "Process timed out.");
             }
 
@@ -63,7 +62,7 @@ public sealed class WindowsProcessKiller : IProcessKiller
 
                     if (!proc.HasExited)
                     {
-                        proc.KillProcessTree();
+                        proc.Kill(entireProcessTree: true);
                         proc.WaitForExit(600);
                     }
                 }

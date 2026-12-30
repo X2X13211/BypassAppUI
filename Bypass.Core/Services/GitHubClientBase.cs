@@ -29,8 +29,6 @@ public abstract class GitHubClientBase : IDisposable
         IAppLogger logger,
         HttpClient? httpClient = null)
     {
-        NetFxPolyfills.EnsureTls12Enabled();
-
         RepoOwner = defaultOwner;
         RepoName = defaultRepo;
         _repoUrlPreferenceKey = repoUrlPreferenceKey;
@@ -255,7 +253,7 @@ public abstract class GitHubClientBase : IDisposable
             if (!string.IsNullOrWhiteSpace(dir))
                 Directory.CreateDirectory(dir);
 
-            await FrameworkExtensions.WriteAllTextAsync(
+            await File.WriteAllTextAsync(
                 _releaseCachePath,
                 JsonCodec.SerializeGitHubRelease(release),
                 ct).ConfigureAwait(false);

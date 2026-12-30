@@ -20,6 +20,43 @@ public partial class LiquidGlassButton : ContentView
                 var r = (double)newVal;
                 ctrl.OuterBorder.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = r };
                 ctrl.GlowOverlay.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = r };
+                ctrl.TopSheen.StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle
+                {
+                    CornerRadius = new CornerRadius(r, r, 0, 0)
+                };
+            });
+
+    public static readonly BindableProperty ButtonHeightProperty =
+        BindableProperty.Create(nameof(ButtonHeight), typeof(double), typeof(LiquidGlassButton), 44.0,
+            propertyChanged: (bindable, _, newVal) =>
+            {
+                var ctrl = (LiquidGlassButton)bindable;
+                var height = (double)newVal;
+                ctrl.OuterBorder.HeightRequest = height;
+                ctrl.OuterBorder.MinimumHeightRequest = height;
+                ctrl.TopSheen.HeightRequest = Math.Clamp(height * 0.42, 10.0, 18.0);
+            });
+
+    public static readonly BindableProperty InnerPaddingProperty =
+        BindableProperty.Create(nameof(InnerPadding), typeof(Thickness), typeof(LiquidGlassButton), new Thickness(16, 10),
+            propertyChanged: (bindable, _, newVal) =>
+            {
+                var ctrl = (LiquidGlassButton)bindable;
+                var p = (Thickness)newVal;
+                ctrl.OuterBorder.Padding = p;
+                var negative = new Thickness(-p.Left, -p.Top, -p.Right, -p.Bottom);
+                ctrl.GlowOverlay.Margin = negative;
+                ctrl.TopSheen.Margin = negative;
+            });
+
+    public static readonly BindableProperty IconSizeProperty =
+        BindableProperty.Create(nameof(IconSize), typeof(double), typeof(LiquidGlassButton), 16.0,
+            propertyChanged: (bindable, _, newVal) =>
+            {
+                var ctrl = (LiquidGlassButton)bindable;
+                var size = (double)newVal;
+                ctrl.ButtonIcon.WidthRequest = size;
+                ctrl.ButtonIcon.HeightRequest = size;
             });
 
     public static readonly BindableProperty IconSourceProperty =
@@ -65,6 +102,24 @@ public partial class LiquidGlassButton : ContentView
     {
         get => (double)GetValue(CornerRadiusProperty);
         set => SetValue(CornerRadiusProperty, value);
+    }
+
+    public double ButtonHeight
+    {
+        get => (double)GetValue(ButtonHeightProperty);
+        set => SetValue(ButtonHeightProperty, value);
+    }
+
+    public Thickness InnerPadding
+    {
+        get => (Thickness)GetValue(InnerPaddingProperty);
+        set => SetValue(InnerPaddingProperty, value);
+    }
+
+    public double IconSize
+    {
+        get => (double)GetValue(IconSizeProperty);
+        set => SetValue(IconSizeProperty, value);
     }
 
     public ImageSource? IconSource

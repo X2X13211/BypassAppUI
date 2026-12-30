@@ -97,7 +97,7 @@ public sealed class ZapretPackageInstaller
                 DownloadedAt = DateTimeOffset.Now
             };
 
-            await FrameworkExtensions.WriteAllTextAsync(
+            await File.WriteAllTextAsync(
                 _metadataPath,
                 JsonCodec.SerializeZapretInstalled(info),
                 ct).ConfigureAwait(false);

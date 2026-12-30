@@ -5,7 +5,6 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
 using AntigravityBypassUI.Core.Abstractions;
-using AntigravityBypassUI.Core.Compatibility;
 using AntigravityBypassUI.Core.Diagnostics;
 using Microsoft.Win32.SafeHandles;
 
@@ -89,7 +88,7 @@ public sealed partial class BypassProcessService : IDisposable
 
             Interlocked.Exchange(ref _finalizeStarted, 0);
 
-            if (!forceStandardPipes && PlatformCompat.IsWindows() && !PlatformCompat.IsWindows7OrOlder())
+            if (!forceStandardPipes && PlatformCompat.IsWindows())
             {
                 try
                 {
@@ -108,12 +107,6 @@ public sealed partial class BypassProcessService : IDisposable
         catch (Win32Exception ex)
         {
             _logger.Error(nameof(BypassProcessService), "Ошибка запуска процесса CLI", ex);
-            if (PlatformCompat.IsWindows7OrOlder() && ex.NativeErrorCode is 127 or 193 or -2147467259)
-            {
-                throw new InvalidOperationException(
-                    "Этот выпуск antigravity-bypass-windows.exe требует Windows 8/10/11 и не поддерживается в Windows 7. Режим Zapret в Windows 7 работает.",
-                    ex);
-            }
             throw new InvalidOperationException(ErrorFormatter.Format(ex, "Ошибка запуска CLI"), ex);
         }
         finally
@@ -326,7 +319,7 @@ public sealed partial class BypassProcessService : IDisposable
                 try
                 {
                     _process.Exited -= OnProcessExited;
-                    _process.KillProcessTree();
+                    _process.Kill(entireProcessTree: true);
                     _process.WaitForExit(1500);
                 }
                 catch
@@ -489,7 +482,7 @@ public sealed partial class BypassProcessService : IDisposable
             if (_process is { HasExited: false })
             {
                 _process.Exited -= OnProcessExited;
-                _process.KillProcessTree();
+                _process.Kill(entireProcessTree: true);
             }
         }
         catch
